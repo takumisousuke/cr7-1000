@@ -17,7 +17,7 @@ update_data.py 抓维基进球表  ──►  data.json 有变化才提交推送
 ## 第一步：把文件放进 GitHub 仓库
 
 1. 在 GitHub 新建一个仓库（例如 `cr7-1000`），Public 或 Private 都可以（Private 时 Cloudflare 连接时授权该仓库即可）。
-2. 把本目录所有文件（`index.html`、`styles.css`、`app.js`、`data.json`、`update_data.py`、`README.md`、`.gitignore`）提交到仓库 `main` 分支。可以用 GitHub 网页的 Upload files，也可以在自己电脑上：
+2. 把本目录所有文件（`index.html`、`styles.css`、`app.js`、`data.json`、`update_data.py`、`README.md`、`.gitignore`、`wrangler.jsonc`、`.assetsignore` 和整个 `assets/` 照片文件夹）提交到仓库 `main` 分支。可以用 GitHub 网页的 Upload files（`assets/` 文件夹可整文件夹拖进去），也可以在自己电脑上：
 
 ```bash
 cd cr7-1000-site
@@ -136,3 +136,20 @@ python3 -m http.server 8000
 
 - 进球：维基百科正式比赛进球表（senior career goals），含国家队。
 - 奖杯：媒体口径 38 座团队奖杯，含阿拉伯俱乐部冠军杯，以及 2008 社区盾、2016 欧洲超级杯两座因伤未出场但被媒体计入的冠军；按出场口径（维基/SI）为 36 座。页面上已注明。
+
+## 照片与授权
+
+`assets/` 里的照片全部来自 Wikimedia Commons 的自由授权图片（已逐张在 Commons 文件页核实授权），本站仅作缩放/裁切；CC BY-SA 图片的改编版本按相同授权分享。页脚也有同样的署名清单。
+
+| 文件 | 用途 | 来源文件 | 作者 | 授权 |
+| --- | --- | --- | --- | --- |
+| `assets/hero.jpg` | 顶部大图 | [Argentine - Portugal - Cristiano Ronaldo](https://commons.wikimedia.org/wiki/File:Argentine_-_Portugal_-_Cristiano_Ronaldo.jpg) | Ludovic Péron | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `assets/stage-sporting.jpg` | 葡萄牙体育 | [Camisola 28 de Cristiano Ronaldo no Museu Sporting](https://commons.wikimedia.org/wiki/File:Camisola_28_de_Cristiano_Ronaldo_no_Museu_Sporting.jpg)（博物馆展出的 28 号球衣；该时期无可核实的自由授权比赛照） | Threeohsix | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `assets/stage-manutd1.jpg` | 曼联一期 | [Cristiano Ronaldo](https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo.jpg) | AtilaTheHun（Flickr） | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
+| `assets/stage-realmadrid.jpg` | 皇家马德里 | [Cristiano Ronaldo en el Real Madrid](https://commons.wikimedia.org/wiki/File:Cristiano_RonaldoEn_el_Real_Madrid.JPG) | Rubén Ortega | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `assets/stage-juventus.jpg` | 尤文图斯 | [2019-20 Serie A - Torino v Juventus - Cristiano Ronaldo](https://commons.wikimedia.org/wiki/File:2019-20_Serie_A_-_Torino_v_Juventus_-_Cristiano_Ronaldo.jpg) | IamAlwaysHere | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `assets/stage-manutd2.jpg` | 曼联二期 | [Manchester United v Newcastle United, 11 September 2021](https://commons.wikimedia.org/wiki/File:Manchester_United_v_Newcastle_United,_11_September_2021_(10).jpg) | Ardfern | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `assets/stage-alnassr.jpg` | 利雅得胜利 | [Cristiano Ronaldo with Al Nassr, 19 September 2023](https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_with_Al_Nassr,_19_September_2023_-_23.jpg) | Mehdi Marizad，署名 Fars Media Corporation | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+| `assets/stage-portugal.jpg` | 葡萄牙 | [Euro 2016 Cristiano Ronaldo](https://commons.wikimedia.org/wiki/File:Euro_2016_Cristiano_Ronaldo.jpg) | Chensiyuan | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+
+`wrangler.jsonc` 的 assets 目录是仓库根目录（`.`），`assets/` 会随站点一起部署；`.assetsignore` 只排除 README、更新脚本和配置文件，不排除 `assets/`。

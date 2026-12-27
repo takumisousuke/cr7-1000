@@ -8,7 +8,6 @@ const TEAM_ZH = {
   'Al-Nassr': '利雅得胜利',
   'Portugal': '葡萄牙'
 };
-const TEAM_ORDER = ['Sporting CP', 'Manchester United', 'Real Madrid', 'Juventus', 'Al-Nassr', 'Portugal'];
 const PAGE_SIZE = 60;
 
 function stageOf(goal) {
@@ -84,15 +83,30 @@ function renderHero() {
   }
 }
 
+const STAGE_CARDS = [
+  { stage: '葡萄牙体育', en: 'Sporting CP · 2002–2003', img: 'assets/stage-sporting.jpg', alt: '葡萄牙体育博物馆展出的 C 罗 28 号球衣' },
+  { stage: '曼联一期', en: 'Manchester United · 2003–2009', img: 'assets/stage-manutd1.jpg', alt: 'C 罗曼联一期比赛照片' },
+  { stage: '皇家马德里', en: 'Real Madrid · 2009–2018', img: 'assets/stage-realmadrid.jpg', alt: 'C 罗皇家马德里时期照片' },
+  { stage: '尤文图斯', en: 'Juventus · 2018–2021', img: 'assets/stage-juventus.jpg', alt: 'C 罗尤文图斯时期照片' },
+  { stage: '曼联二期', en: 'Manchester United · 2021–2022', img: 'assets/stage-manutd2.jpg', alt: 'C 罗回归曼联后比赛照片' },
+  { stage: '利雅得胜利', en: 'Al-Nassr · 2023–', img: 'assets/stage-alnassr.jpg', alt: 'C 罗利雅得胜利比赛照片' },
+  { stage: '葡萄牙', en: 'Portugal · 2003–', img: 'assets/stage-portugal.jpg', alt: 'C 罗葡萄牙国家队照片（2016 欧洲杯）' }
+];
+
 function renderStats() {
   const counts = {};
-  for (const g of DATA.goals) counts[g.team] = (counts[g.team] || 0) + 1;
+  for (const g of DATA.goals) {
+    const s = stageOf(g);
+    counts[s] = (counts[s] || 0) + 1;
+  }
   const max = Math.max(...Object.values(counts), 1);
-  $('statsGrid').innerHTML = TEAM_ORDER.filter((t) => counts[t]).map((t) =>
-    '<div class="stat-card"><div class="num">' + counts[t] + '</div>' +
-    '<div class="team">' + esc(TEAM_ZH[t] || t) + '</div>' +
-    '<div class="team-en">' + esc(t) + '</div>' +
-    '<div class="bar"><i style="width:' + Math.round(counts[t] / max * 100) + '%"></i></div></div>'
+  $('statsGrid').innerHTML = STAGE_CARDS.filter((c) => counts[c.stage]).map((c) =>
+    '<div class="stat-card">' +
+    '<img class="stat-photo" src="' + c.img + '" alt="' + esc(c.alt) + '" loading="lazy" decoding="async">' +
+    '<div class="stat-body"><div class="num">' + counts[c.stage] + '</div>' +
+    '<div class="team">' + esc(c.stage) + '</div>' +
+    '<div class="team-en">' + esc(c.en) + '</div>' +
+    '<div class="bar"><i style="width:' + Math.round(counts[c.stage] / max * 100) + '%"></i></div></div></div>'
   ).join('');
 }
 
