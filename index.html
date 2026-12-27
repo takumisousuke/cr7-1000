@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C罗千球 · Cristiano Ronaldo 1000 Goals</title>
+<meta name="description" content="追踪 C 罗正式比赛进球冲向 1000 球：逐球记录、生涯阶段、38 座团队奖杯与接下来的赛程。">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230b0b10'/%3E%3Ctext x='32' y='42' font-size='28' text-anchor='middle' fill='%23d4af37' font-family='Georgia'%3E7%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="icon-trophy" viewBox="0 0 24 24"><path fill="currentColor" d="M19 5h-2V3H7v2H5a2 2 0 0 0-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7a2 2 0 0 0-2-2ZM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8Zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1Z"/></symbol>
+  <symbol id="icon-ball" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2.2 2.8 2-1.1 3.3h-3.4L9.2 6.2 12 4.2ZM4.4 8.6l3 .5 1.4 3.1-2.4 2.3-2.9-1.2a8 8 0 0 1 .9-4.7Zm15.2 0a8 8 0 0 1 .9 4.7l-2.9 1.2-2.4-2.3 1.4-3.1 3-.5ZM8 18.9l1-3.2h6l1 3.2a8 8 0 0 1-8 0Z"/></symbol>
+</svg>
+
+<header class="hero">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <nav class="topbar">
+    <span class="brand"><svg class="icon"><use href="#icon-ball"/></svg> CR7 · 1000</span>
+    <span class="top-links"><a href="#goals">逐球记录</a><a href="#fixtures">赛程</a><a href="#trophies">冠军王座</a></span>
+  </nav>
+  <div class="hero-inner">
+    <p class="eyebrow">正式比赛进球 · 千球倒数</p>
+    <h1><span id="heroTotal">992</span><span class="hero-of"> / 1000</span></h1>
+    <p class="hero-sub">还差 <strong id="heroRemaining">8</strong> 球，抵达前无古人的千球里程碑</p>
+    <div class="progress" role="progressbar" aria-label="千球进度" aria-valuemin="0" aria-valuemax="1000" id="progressBar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="slots" id="slots" aria-label="剩余球位"></div>
+    <p class="hero-meta" id="heroMeta">数据加载中…</p>
+  </div>
+</header>
+
+<main>
+  <section class="section" id="stats">
+    <h2>生涯分布</h2>
+    <div class="stats-grid" id="statsGrid"></div>
+  </section>
+
+  <section class="section" id="goals">
+    <h2>逐球记录</h2>
+    <div class="filters">
+      <label>阶段<select id="filterStage"></select></label>
+      <label>赛事<select id="filterComp"></select></label>
+      <label>年份<select id="filterYear"></select></label>
+      <label>排序<select id="filterSort"><option value="desc">最新在前</option><option value="asc">最早在前</option></select></label>
+      <label class="search">搜索<input id="filterSearch" type="search" placeholder="对手或球号，如 Barcelona / 992"></label>
+    </div>
+    <p class="result-count" id="resultCount"></p>
+    <div class="goal-list" id="goalList"></div>
+    <button class="more-btn" id="moreBtn" type="button">显示更多</button>
+  </section>
+
+  <section class="section" id="fixtures">
+    <h2>接下来的比赛</h2>
+    <div class="fixture-list" id="fixtureList"></div>
+  </section>
+
+  <section class="section" id="trophies">
+    <h2>冠军王座 · <span id="trophyTotal">38</span> 座</h2>
+    <p class="section-note">媒体口径：含 2008 社区盾与 2016 欧洲超级杯（均因伤未出场）；按出场口径则为 36 座。点任意一座查看详情。</p>
+    <div id="trophyGroups"></div>
+  </section>
+</main>
+
+<footer>
+  <p>进球数据来源：Wikipedia「List of senior career goals by Cristiano Ronaldo」；奖杯按媒体口径 38 座，含 2008 社区盾与 2016 欧洲超级杯两座因伤未出场的冠军。</p>
+  <p>数据更新于 <span id="updatedAt">—</span> · 本站为球迷自制追踪页，与球员及俱乐部无关。</p>
+</footer>
+
+<div class="modal-backdrop" id="trophyModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-close" id="modalClose" type="button" aria-label="关闭">×</button>
+    <div class="modal-icon"><svg class="icon big"><use href="#icon-trophy"/></svg></div>
+    <p class="modal-kicker" id="modalKicker"></p>
+    <h3 id="modalTitle"></h3>
+    <dl class="modal-details" id="modalDetails"></dl>
+    <p class="modal-note" id="modalNote"></p>
+    <div class="modal-nav">
+      <button id="modalPrev" type="button">← 上一座</button>
+      <span id="modalPos"></span>
+      <button id="modalNext" type="button">下一座 →</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
