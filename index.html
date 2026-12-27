@@ -20,12 +20,12 @@
   <div class="hero-glow" aria-hidden="true"></div>
   <nav class="topbar">
     <span class="brand"><svg class="icon"><use href="#icon-ball"/></svg> CR7 · 1000</span>
-    <span class="top-links"><a href="#goals">逐球记录</a><a href="#fixtures">赛程</a><a href="#trophies">冠军王座</a></span>
+    <span class="top-links"><a href="#goals" data-i18n="navGoals">逐球记录</a><a href="#fixtures" data-i18n="navFixtures">赛程</a><a href="#trophies" data-i18n="navTrophies">冠军王座</a><select id="langSelect" class="lang-select" aria-label="语言"></select></span>
   </nav>
   <div class="hero-inner">
-    <p class="eyebrow">正式比赛进球 · 千球倒数</p>
+    <p class="eyebrow" data-i18n="eyebrow">正式比赛进球 · 千球倒数</p>
     <h1><span id="heroTotal">992</span><span class="hero-of"> / 1000</span></h1>
-    <p class="hero-sub">还差 <strong id="heroRemaining">8</strong> 球，抵达前无古人的千球里程碑</p>
+    <p class="hero-sub" id="heroSub">还差 <strong>8</strong> 球，抵达前无古人的千球里程碑</p>
     <div class="progress" role="progressbar" aria-label="千球进度" aria-valuemin="0" aria-valuemax="1000" id="progressBar">
       <div class="progress-fill" id="progressFill"></div>
     </div>
@@ -36,18 +36,18 @@
 
 <main>
   <section class="section" id="stats">
-    <h2>生涯分布</h2>
+    <h2 data-i18n="statsTitle">生涯分布</h2>
     <div class="stats-grid" id="statsGrid"></div>
   </section>
 
   <section class="section" id="goals">
-    <h2>逐球记录</h2>
+    <h2 data-i18n="goalsTitle">逐球记录</h2>
     <div class="filters">
-      <label>阶段<select id="filterStage"></select></label>
-      <label>赛事<select id="filterComp"></select></label>
-      <label>年份<select id="filterYear"></select></label>
-      <label>排序<select id="filterSort"><option value="desc">最新在前</option><option value="asc">最早在前</option></select></label>
-      <label class="search">搜索<input id="filterSearch" type="search" placeholder="对手或球号，如 Barcelona / 992"></label>
+      <label><span data-i18n="filterStage">阶段</span><select id="filterStage"></select></label>
+      <label><span data-i18n="filterComp">赛事</span><select id="filterComp"></select></label>
+      <label><span data-i18n="filterYear">年份</span><select id="filterYear"></select></label>
+      <label><span data-i18n="filterSort">排序</span><select id="filterSort"><option value="desc">最新在前</option><option value="asc">最早在前</option></select></label>
+      <label class="search"><span data-i18n="filterSearch">搜索</span><input id="filterSearch" type="search" placeholder="对手或球号，如 Barcelona / 992"></label>
     </div>
     <p class="result-count" id="resultCount"></p>
     <div class="goal-list" id="goalList"></div>
@@ -55,36 +55,26 @@
   </section>
 
   <section class="section" id="fixtures">
-    <h2>接下来的比赛</h2>
+    <h2 data-i18n="fixturesTitle">接下来的比赛</h2>
     <div class="fixture-list" id="fixtureList"></div>
   </section>
 
   <section class="section" id="trophies">
-    <h2>冠军王座 · <span id="trophyTotal">38</span> 座</h2>
+    <h2 id="trophiesTitle">冠军王座 · 38 座</h2>
     <div class="trophy-banner" aria-hidden="true">
       <svg class="crown"><use href="#icon-crown"/></svg>
-      <p>葡萄牙体育 · 曼联 · 皇家马德里 · 尤文图斯 · 利雅得胜利 · 葡萄牙</p>
+      <p data-i18n="bannerTeams">葡萄牙体育 · 曼联 · 皇家马德里 · 尤文图斯 · 利雅得胜利 · 葡萄牙</p>
     </div>
-    <p class="section-note">媒体口径：含 2008 社区盾与 2016 欧洲超级杯（均因伤未出场）；按出场口径则为 36 座。点任意一座查看详情。</p>
+    <p class="section-note" data-i18n="trophyNote">媒体口径：含 2008 社区盾与 2016 欧洲超级杯（均因伤未出场）；按出场口径则为 36 座。点任意一座查看详情。</p>
     <div id="trophyGroups"></div>
   </section>
 </main>
 
 <footer>
-  <p>进球数据来源：Wikipedia「List of senior career goals by Cristiano Ronaldo」；奖杯按媒体口径 38 座，含 2008 社区盾与 2016 欧洲超级杯两座因伤未出场的冠军。</p>
-  <p>数据更新于 <span id="updatedAt">—</span> · 本站为球迷自制追踪页，与球员及俱乐部无关。</p>
+  <p data-i18n="footerSource">进球数据来源：Wikipedia「List of senior career goals by Cristiano Ronaldo」；奖杯按媒体口径 38 座，含 2008 社区盾与 2016 欧洲超级杯两座因伤未出场的冠军。</p>
+  <p id="footerUpdated">数据更新于 —（吉隆坡时间） · 本站为球迷自制追踪页，与球员及俱乐部无关。</p>
   <div class="credits">
-    <p><strong>照片来源</strong>（均为 Wikimedia Commons 自由授权图片，本站仅作缩放/裁切；CC BY-SA 图片的改编版本按相同授权分享）</p>
-    <ul>
-      <li>顶部大图：<a href="https://commons.wikimedia.org/wiki/File:Argentine_-_Portugal_-_Cristiano_Ronaldo.jpg" rel="noopener">Argentine - Portugal - Cristiano Ronaldo</a>，作者 Ludovic Péron，<a href="https://creativecommons.org/licenses/by-sa/3.0" rel="noopener">CC BY-SA 3.0</a></li>
-      <li>葡萄牙体育：<a href="https://commons.wikimedia.org/wiki/File:Camisola_28_de_Cristiano_Ronaldo_no_Museu_Sporting.jpg" rel="noopener">Camisola 28 de Cristiano Ronaldo no Museu Sporting</a>（博物馆展出的 28 号球衣；该时期无可核实的自由授权比赛照），作者 Threeohsix，<a href="https://creativecommons.org/licenses/by-sa/4.0" rel="noopener">CC BY-SA 4.0</a></li>
-      <li>曼联一期：<a href="https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo.jpg" rel="noopener">Cristiano Ronaldo</a>，作者 AtilaTheHun（Flickr），<a href="https://creativecommons.org/licenses/by/2.0" rel="noopener">CC BY 2.0</a></li>
-      <li>皇家马德里：<a href="https://commons.wikimedia.org/wiki/File:Cristiano_RonaldoEn_el_Real_Madrid.JPG" rel="noopener">Cristiano Ronaldo en el Real Madrid</a>，作者 Rubén Ortega，<a href="https://creativecommons.org/licenses/by-sa/4.0" rel="noopener">CC BY-SA 4.0</a></li>
-      <li>尤文图斯：<a href="https://commons.wikimedia.org/wiki/File:2019-20_Serie_A_-_Torino_v_Juventus_-_Cristiano_Ronaldo.jpg" rel="noopener">2019-20 Serie A - Torino v Juventus - Cristiano Ronaldo</a>，作者 IamAlwaysHere，<a href="https://creativecommons.org/licenses/by-sa/4.0" rel="noopener">CC BY-SA 4.0</a></li>
-      <li>曼联二期：<a href="https://commons.wikimedia.org/wiki/File:Manchester_United_v_Newcastle_United,_11_September_2021_(10).jpg" rel="noopener">Manchester United v Newcastle United, 11 September 2021</a>，作者 Ardfern，<a href="https://creativecommons.org/licenses/by-sa/4.0" rel="noopener">CC BY-SA 4.0</a></li>
-      <li>利雅得胜利：<a href="https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_with_Al_Nassr,_19_September_2023_-_23.jpg" rel="noopener">Cristiano Ronaldo with Al Nassr, 19 September 2023</a>，摄影 Mehdi Marizad，署名 Fars Media Corporation，<a href="https://creativecommons.org/licenses/by/4.0" rel="noopener">CC BY 4.0</a></li>
-      <li>葡萄牙：<a href="https://commons.wikimedia.org/wiki/File:Euro_2016_Cristiano_Ronaldo.jpg" rel="noopener">Euro 2016 Cristiano Ronaldo</a>，作者 Chensiyuan，<a href="https://creativecommons.org/licenses/by-sa/4.0" rel="noopener">CC BY-SA 4.0</a></li>
-    </ul>
+    <p><strong data-i18n="illusTitle">插画说明</strong>：<span data-i18n="illusNote">本站顶部大图与七个生涯阶段配图均为 AI 生成的原创漫画风格插画，并非照片；画面以球衣颜色与号码区分阶段，不含任何俱乐部队徽、赞助商标志或品牌文字，与各俱乐部及球员本人无官方关联。</span></p>
   </div>
 </footer>
 
@@ -97,13 +87,14 @@
     <dl class="modal-details" id="modalDetails"></dl>
     <p class="modal-note" id="modalNote"></p>
     <div class="modal-nav">
-      <button id="modalPrev" type="button">← 上一座</button>
+      <button id="modalPrev" type="button"><span class="nav-arrow" aria-hidden="true">←</span> <span id="modalPrevLabel">上一座</span></button>
       <span id="modalPos"></span>
-      <button id="modalNext" type="button">下一座 →</button>
+      <button id="modalNext" type="button"><span id="modalNextLabel">下一座</span> <span class="nav-arrow" aria-hidden="true">→</span></button>
     </div>
   </div>
 </div>
 
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -1,22 +1,24 @@
 'use strict';
 
-const TEAM_ZH = {
-  'Sporting CP': '葡萄牙体育',
-  'Manchester United': '曼联',
-  'Real Madrid': '皇家马德里',
-  'Juventus': '尤文图斯',
-  'Al-Nassr': '利雅得胜利',
-  'Portugal': '葡萄牙'
-};
 const PAGE_SIZE = 60;
-
-function stageOf(goal) {
-  if (goal.team === 'Manchester United') {
-    return goal.date < '2009-07-01' ? '曼联一期' : '曼联二期';
-  }
-  return TEAM_ZH[goal.team] || goal.team;
-}
-const STAGES = ['葡萄牙体育', '曼联一期', '皇家马德里', '尤文图斯', '曼联二期', '利雅得胜利', '葡萄牙'];
+const LANG_KEY = 'cr7-lang';
+const STAGE_IDS = ['sporting', 'manutd1', 'realmadrid', 'juventus', 'manutd2', 'alnassr', 'portugal'];
+const TEAM_STAGE = {
+  'Sporting CP': 'sporting',
+  'Real Madrid': 'realmadrid',
+  'Juventus': 'juventus',
+  'Al-Nassr': 'alnassr',
+  'Portugal': 'portugal'
+};
+const STAGE_CARDS = [
+  { id: 'sporting', en: 'Sporting CP · 2002–2003', img: 'assets/stage-sporting.jpg' },
+  { id: 'manutd1', en: 'Manchester United · 2003–2009', img: 'assets/stage-manutd1.jpg' },
+  { id: 'realmadrid', en: 'Real Madrid · 2009–2018', img: 'assets/stage-realmadrid.jpg' },
+  { id: 'juventus', en: 'Juventus · 2018–2021', img: 'assets/stage-juventus.jpg' },
+  { id: 'manutd2', en: 'Manchester United · 2021–2022', img: 'assets/stage-manutd2.jpg' },
+  { id: 'alnassr', en: 'Al-Nassr · 2023–', img: 'assets/stage-alnassr.jpg' },
+  { id: 'portugal', en: 'Portugal · 2003–', img: 'assets/stage-portugal.jpg' }
+];
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? '' : s)
@@ -27,39 +29,151 @@ let DATA = null;
 let filtered = [];
 let shown = 0;
 let trophyIndex = 0;
+let lang = 'zh-Hans';
 
+/* ---------- i18n helpers ---------- */
+function langMeta(code) {
+  return window.I18N.LANGS.find((l) => l.code === code) || window.I18N.LANGS[0];
+}
+function pick(table, key) {
+  const row = table && table[key];
+  if (!row) return null;
+  return row[lang] || row['zh-Hans'] || null;
+}
+function t(key, vars) {
+  let s = (window.I18N.UI[lang] && window.I18N.UI[lang][key]) ||
+          window.I18N.UI['zh-Hans'][key] || key;
+  if (vars) {
+    for (const k of Object.keys(vars)) s = s.split('{' + k + '}').join(String(vars[k]));
+  }
+  return s;
+}
+function teamName(team) { return pick(window.I18N.TEAMS, team) || team; }
+function stageName(id) { return pick(window.I18N.STAGES, id) || id; }
+function fmtDate(iso) {
+  const d = new Date(iso + 'T12:00:00Z');
+  if (isNaN(d)) return iso;
+  return new Intl.DateTimeFormat(langMeta(lang).locale,
+    { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(d);
+}
+function scoreText(s) {
+  if (!s) return '';
+  let out = String(s);
+  const terms = window.I18N.SCORE_TERMS;
+  for (const zh of Object.keys(terms).sort((a, b) => b.length - a.length)) {
+    out = out.split(zh).join(pick(terms, zh) || zh);
+  }
+  return out.replace(/（/g, ' (').replace(/）/g, ')').replace(/[，、]/g, ', ');
+}
+function detectLang() {
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved && window.I18N.LANGS.some((l) => l.code === saved)) return saved;
+  } catch (e) { /* localStorage 不可用时走浏览器语言 */ }
+  const nav = (navigator.language || '').toLowerCase();
+  if (/^zh-(tw|hk|mo|hant)/.test(nav)) return 'zh-Hant';
+  if (nav.startsWith('zh')) return 'zh-Hans';
+  for (const code of ['ar', 'es', 'pt', 'it', 'ja', 'en']) {
+    if (nav.startsWith(code)) return code;
+  }
+  return 'zh-Hans';
+}
+
+function stageOf(goal) {
+  if (goal.team === 'Manchester United') {
+    return goal.date < '2009-07-01' ? 'manutd1' : 'manutd2';
+  }
+  return TEAM_STAGE[goal.team] || goal.team;
+}
+
+/* ---------- language application ---------- */
+function applyStaticText() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = langMeta(lang).dir;
+  document.title = t('metaTitle');
+  const meta = document.querySelector('meta[name="description"]');
+  if (meta) meta.setAttribute('content', t('metaDesc'));
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    el.textContent = t(el.getAttribute('data-i18n'));
+  });
+  $('progressBar').setAttribute('aria-label', t('progressLabel'));
+  $('slots').setAttribute('aria-label', t('slotsLabel'));
+  $('filterSearch').setAttribute('placeholder', t('searchPh'));
+  $('modalClose').setAttribute('aria-label', t('close'));
+  $('langSelect').setAttribute('aria-label', t('langLabel'));
+  const sort = $('filterSort');
+  sort.options[0].textContent = t('sortDesc');
+  sort.options[1].textContent = t('sortAsc');
+}
+
+function setLang(code, save) {
+  lang = window.I18N.LANGS.some((l) => l.code === code) ? code : 'zh-Hans';
+  if (save) {
+    try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* 忽略 */ }
+  }
+  $('langSelect').value = lang;
+  applyStaticText();
+  if (DATA) {
+    renderHero();
+    renderStats();
+    buildFilters(true);
+    applyFilters();
+    renderFixtures();
+    renderTrophies();
+    renderUpdatedAt();
+    if (!$('trophyModal').hidden) openTrophy(trophyIndex);
+  } else {
+    $('heroMeta').textContent = t('loading');
+  }
+}
+
+function buildLangSelect() {
+  const sel = $('langSelect');
+  sel.innerHTML = window.I18N.LANGS.map((l) =>
+    '<option value="' + l.code + '">' + esc(l.name) + '</option>').join('');
+  sel.addEventListener('change', () => setLang(sel.value, true));
+}
+
+/* ---------- data + rendering ---------- */
 async function init() {
+  buildLangSelect();
+  setLang(detectLang(), false);
   try {
     const res = await fetch('data.json', { cache: 'no-cache' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     DATA = await res.json();
   } catch (err) {
-    $('heroMeta').textContent = '数据加载失败，请刷新重试。';
+    $('heroMeta').textContent = t('loadFail');
     return;
   }
-  renderHero();
-  renderStats();
-  buildFilters();
-  applyFilters();
-  renderFixtures();
-  renderTrophies();
-  bindModal();
+  bindControls();
+  setLang(lang, false);
+}
+
+function renderUpdatedAt() {
   const d = new Date(DATA.updatedAt);
-  $('updatedAt').textContent = isNaN(d) ? DATA.updatedAt
-    : d.toLocaleString('zh-CN', { timeZone: 'Asia/Kuala_Lumpur', hour12: false }) + '（吉隆坡时间）';
+  const when = isNaN(d) ? DATA.updatedAt
+    : new Intl.DateTimeFormat(langMeta(lang).locale, {
+        year: 'numeric', month: 'short', day: 'numeric',
+        hour: '2-digit', minute: '2-digit', hour12: false,
+        timeZone: 'Asia/Kuala_Lumpur'
+      }).format(d);
+  $('footerUpdated').textContent = t('footerUpdated', { date: when });
 }
 
 function renderHero() {
   const total = DATA.goals.length;
   const remaining = Math.max(0, 1000 - total);
   $('heroTotal').textContent = total;
-  $('heroRemaining').textContent = remaining;
+  $('heroSub').innerHTML = remaining === 0
+    ? esc(t('heroDone'))
+    : t('heroSub', { n: remaining });
   $('progressFill').style.width = Math.min(100, total / 10) + '%';
   $('progressBar').setAttribute('aria-valuenow', total);
   const slots = $('slots');
   slots.innerHTML = '';
   if (remaining === 0) {
-    slots.innerHTML = '<span class="slot next">1000 · 已达成</span>';
+    slots.innerHTML = '<span class="slot next" dir="ltr">1000 ✓</span>';
   } else {
     const count = Math.min(remaining, 20);
     for (let i = 1; i <= count; i++) {
@@ -77,21 +191,12 @@ function renderHero() {
   }
   const last = DATA.goals[DATA.goals.length - 1];
   if (last) {
-    $('heroMeta').textContent =
-      '最新一球：第 ' + last.no + ' 球 · ' + last.date + ' · ' +
-      (TEAM_ZH[last.team] || last.team) + ' 对 ' + last.opponent + '（' + last.competition + '）';
+    $('heroMeta').textContent = t('latestGoal', {
+      no: last.no, date: fmtDate(last.date), team: teamName(last.team),
+      opponent: last.opponent, comp: last.competition
+    });
   }
 }
-
-const STAGE_CARDS = [
-  { stage: '葡萄牙体育', en: 'Sporting CP · 2002–2003', img: 'assets/stage-sporting.jpg', alt: '葡萄牙体育博物馆展出的 C 罗 28 号球衣' },
-  { stage: '曼联一期', en: 'Manchester United · 2003–2009', img: 'assets/stage-manutd1.jpg', alt: 'C 罗曼联一期比赛照片' },
-  { stage: '皇家马德里', en: 'Real Madrid · 2009–2018', img: 'assets/stage-realmadrid.jpg', alt: 'C 罗皇家马德里时期照片' },
-  { stage: '尤文图斯', en: 'Juventus · 2018–2021', img: 'assets/stage-juventus.jpg', alt: 'C 罗尤文图斯时期照片' },
-  { stage: '曼联二期', en: 'Manchester United · 2021–2022', img: 'assets/stage-manutd2.jpg', alt: 'C 罗回归曼联后比赛照片' },
-  { stage: '利雅得胜利', en: 'Al-Nassr · 2023–', img: 'assets/stage-alnassr.jpg', alt: 'C 罗利雅得胜利比赛照片' },
-  { stage: '葡萄牙', en: 'Portugal · 2003–', img: 'assets/stage-portugal.jpg', alt: 'C 罗葡萄牙国家队照片（2016 欧洲杯）' }
-];
 
 function renderStats() {
   const counts = {};
@@ -100,33 +205,43 @@ function renderStats() {
     counts[s] = (counts[s] || 0) + 1;
   }
   const max = Math.max(...Object.values(counts), 1);
-  $('statsGrid').innerHTML = STAGE_CARDS.filter((c) => counts[c.stage]).map((c) =>
+  $('statsGrid').innerHTML = STAGE_CARDS.filter((c) => counts[c.id]).map((c) =>
     '<div class="stat-card">' +
-    '<img class="stat-photo" src="' + c.img + '" alt="' + esc(c.alt) + '" loading="lazy" decoding="async">' +
-    '<div class="stat-body"><div class="num">' + counts[c.stage] + '</div>' +
-    '<div class="team">' + esc(c.stage) + '</div>' +
-    '<div class="team-en">' + esc(c.en) + '</div>' +
-    '<div class="bar"><i style="width:' + Math.round(counts[c.stage] / max * 100) + '%"></i></div></div></div>'
+    '<img class="stat-photo" src="' + c.img + '" alt="' +
+      esc(pick(window.I18N.ALTS, c.id) || '') + '" loading="lazy" decoding="async">' +
+    '<div class="stat-body"><div class="num">' + counts[c.id] + '</div>' +
+    '<div class="team">' + esc(stageName(c.id)) + '</div>' +
+    '<div class="team-en" dir="ltr">' + esc(c.en) + '</div>' +
+    '<div class="bar"><i style="width:' + Math.round(counts[c.id] / max * 100) + '%"></i></div></div></div>'
   ).join('');
 }
 
-function fillSelect(id, values, allLabel) {
+function fillSelect(id, options, allLabel) {
   const sel = $(id);
+  const prev = sel.value;
   sel.innerHTML = '<option value="">' + esc(allLabel) + '</option>' +
-    values.map((v) => '<option value="' + esc(v) + '">' + esc(v) + '</option>').join('');
+    options.map((o) => '<option value="' + esc(o.value) + '">' + esc(o.label) + '</option>').join('');
+  sel.value = prev;
 }
 
-function buildFilters() {
-  fillSelect('filterStage', STAGES, '全部阶段');
+function buildFilters(keepValues) {
+  fillSelect('filterStage',
+    STAGE_IDS.map((id) => ({ value: id, label: stageName(id) })), t('allStages'));
   const comps = [...new Set(DATA.goals.map((g) => g.competition))].sort();
-  fillSelect('filterComp', comps, '全部赛事');
+  fillSelect('filterComp',
+    comps.map((c) => ({ value: c, label: c })), t('allComps'));
   const years = [...new Set(DATA.goals.map((g) => g.date.slice(0, 4)))].sort().reverse();
-  fillSelect('filterYear', years, '全部年份');
+  fillSelect('filterYear',
+    years.map((y) => ({ value: y, label: y })), t('allYears'));
+}
+
+function bindControls() {
   for (const id of ['filterStage', 'filterComp', 'filterYear', 'filterSort']) {
     $(id).addEventListener('change', applyFilters);
   }
   $('filterSearch').addEventListener('input', applyFilters);
   $('moreBtn').addEventListener('click', () => renderGoals(false));
+  bindModal();
 }
 
 function applyFilters() {
@@ -139,13 +254,14 @@ function applyFilters() {
     if (comp && g.competition !== comp) return false;
     if (year && !g.date.startsWith(year)) return false;
     if (q) {
-      const hay = (g.opponent + ' ' + g.no + ' ' + g.team + ' ' + g.competition).toLowerCase();
+      const hay = (g.opponent + ' ' + g.no + ' ' + g.team + ' ' + g.competition +
+        ' ' + teamName(g.team) + ' ' + stageName(stageOf(g))).toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
   });
   if ($('filterSort').value === 'desc') filtered = filtered.slice().reverse();
-  $('resultCount').textContent = '共 ' + filtered.length + ' 球';
+  $('resultCount').textContent = t('resultCount', { n: filtered.length });
   shown = 0;
   $('goalList').innerHTML = '';
   renderGoals(true);
@@ -154,7 +270,7 @@ function applyFilters() {
 function renderGoals(reset) {
   const list = $('goalList');
   if (filtered.length === 0) {
-    list.innerHTML = '<p class="empty">没有符合条件的进球。</p>';
+    list.innerHTML = '<p class="empty">' + esc(t('noGoals')) + '</p>';
     $('moreBtn').hidden = true;
     return;
   }
@@ -162,18 +278,21 @@ function renderGoals(reset) {
   const html = next.map((g) =>
     '<article class="goal' + (g.isFinal ? ' final' : '') + '">' +
       '<div class="no">' + g.no + '</div>' +
-      '<div><div class="main-line">' + esc(TEAM_ZH[g.team] || g.team) + ' 对 ' + esc(g.opponent) +
-        (g.isFinal ? '<span class="badge">决赛进球</span>' : '') + '</div>' +
-      '<div class="sub-line">' + esc(g.date) + ' · ' + esc(g.competition) + ' · ' + esc(g.venue) + '</div></div>' +
-      '<div class="score"><div>' + esc(g.score) + '</div>' +
-      '<div class="result">全场 ' + esc(g.result) + '</div></div>' +
+      '<div><div class="main-line">' + esc(teamName(g.team)) + ' ' + esc(t('vs')) +
+        ' <bdi>' + esc(g.opponent) + '</bdi>' +
+        (g.isFinal ? '<span class="badge">' + esc(t('finalGoal')) + '</span>' : '') + '</div>' +
+      '<div class="sub-line">' + esc(fmtDate(g.date)) + ' · <bdi>' + esc(g.competition) +
+        '</bdi> · <bdi>' + esc(g.venue) + '</bdi></div></div>' +
+      '<div class="score"><div dir="ltr">' + esc(g.score) + '</div>' +
+      '<div class="result">' + esc(t('fullTime', { s: '' })).trim() +
+        ' <span dir="ltr">' + esc(g.result) + '</span></div></div>' +
     '</article>'
   ).join('');
   if (reset) list.innerHTML = html; else list.insertAdjacentHTML('beforeend', html);
   shown += next.length;
   const btn = $('moreBtn');
   btn.hidden = shown >= filtered.length;
-  btn.textContent = '显示更多（已显示 ' + shown + ' / ' + filtered.length + '）';
+  btn.textContent = t('showMore', { x: shown, y: filtered.length });
 }
 
 function renderFixtures() {
@@ -181,32 +300,42 @@ function renderFixtures() {
   today.setHours(0, 0, 0, 0);
   const upcoming = (DATA.fixtures || []).filter((f) => new Date(f.date + 'T00:00:00') >= today);
   $('fixtureList').innerHTML = upcoming.length
-    ? upcoming.map((f) =>
-        '<div class="fixture"><span class="when">' + esc(f.date) + '</span>' +
-        '<span class="what">利雅得胜利 对 ' + esc(f.opponent) + '</span>' +
-        '<span class="where">' + esc(f.competition) + ' · ' + esc(f.venue) + '</span></div>'
-      ).join('')
-    : '<p class="empty">暂无已公布的接下来的比赛，数据更新后会自动出现。</p>';
+    ? upcoming.map((f) => {
+        const opp = pick(window.I18N.FIXTURE_OPPONENTS, f.opponent) || f.opponent;
+        const comp = pick(window.I18N.FIXTURE_COMPS, f.competition) || f.competition;
+        const venue = f.venue === '主场' ? t('home')
+          : f.venue === '客场' ? t('away') : f.venue;
+        return '<div class="fixture"><span class="when">' + esc(fmtDate(f.date)) + '</span>' +
+          '<span class="what">' + esc(teamName('Al-Nassr')) + ' ' + esc(t('vs')) +
+          ' <bdi>' + esc(opp) + '</bdi></span>' +
+          '<span class="where">' + esc(comp) + ' · ' + esc(venue) + '</span></div>';
+      }).join('')
+    : '<p class="empty">' + esc(t('noFixtures')) + '</p>';
+}
+
+function trophyCompName(tr) {
+  return pick(window.I18N.TROPHY_COMPS, tr.competition) || tr.competitionZh || tr.competition;
 }
 
 function renderTrophies() {
   const trophies = DATA.trophies || [];
-  $('trophyTotal').textContent = trophies.length;
+  $('trophiesTitle').textContent = t('trophiesTitle', { n: trophies.length });
   const groups = [];
-  for (const t of trophies) {
-    let g = groups.find((x) => x.team === t.team);
-    if (!g) { g = { team: t.team, teamZh: t.teamZh, items: [] }; groups.push(g); }
-    g.items.push(t);
+  for (const tr of trophies) {
+    let g = groups.find((x) => x.team === tr.team);
+    if (!g) { g = { team: tr.team, items: [] }; groups.push(g); }
+    g.items.push(tr);
   }
   $('trophyGroups').innerHTML = groups.map((g) =>
-    '<div class="trophy-group"><h3>' + esc(g.teamZh) +
-    '<span>' + esc(g.team) + ' · ' + g.items.length + ' 座</span></h3>' +
-    '<div class="trophy-grid">' + g.items.map((t) =>
-      '<button type="button" class="trophy" data-no="' + t.no + '">' +
+    '<div class="trophy-group"><h3>' + esc(teamName(g.team)) +
+    '<span><bdi dir="ltr">' + esc(g.team) + '</bdi> · ' +
+    esc(t('trophyCount', { n: g.items.length })) + '</span></h3>' +
+    '<div class="trophy-grid">' + g.items.map((tr) =>
+      '<button type="button" class="trophy" data-no="' + tr.no + '">' +
       '<svg class="icon"><use href="#icon-trophy"/></svg>' +
-      '<div class="t-name">' + esc(t.competitionZh) + '</div>' +
-      '<div class="t-year">' + esc(t.season) + '</div>' +
-      (t.injuryAbsence ? '<div class="t-note">因伤未出场 · 媒体口径</div>' : '') +
+      '<div class="t-name">' + esc(trophyCompName(tr)) + '</div>' +
+      '<div class="t-year" dir="ltr">' + esc(tr.season) + '</div>' +
+      (tr.injuryAbsence ? '<div class="t-note">' + esc(t('injuryNote')) + '</div>' : '') +
       '</button>'
     ).join('') + '</div></div>'
   ).join('');
@@ -219,20 +348,25 @@ function openTrophy(index) {
   const trophies = DATA.trophies || [];
   if (!trophies.length) return;
   trophyIndex = (index + trophies.length) % trophies.length;
-  const t = trophies[trophyIndex];
-  $('modalKicker').textContent = '第 ' + t.no + ' 座 · ' + t.teamZh;
-  $('modalTitle').textContent = t.competitionZh;
+  const tr = trophies[trophyIndex];
+  $('modalKicker').textContent = t('modalKicker', { n: tr.no, team: teamName(tr.team) });
+  $('modalTitle').textContent = trophyCompName(tr);
   const rows = [
-    ['赛事', t.competition],
-    ['赛季', t.season],
-    ['球队', t.teamZh + '（' + t.team + '）']
+    [t('mComp'), trophyCompName(tr) + ' (' + tr.competition + ')', false],
+    [t('mSeason'), tr.season, true],
+    [t('mTeam'), teamName(tr.team) + ' (' + tr.team + ')', false]
   ];
-  if (t.finalOpponent) rows.push(['决赛对手', t.finalOpponent]);
-  if (t.finalScore) rows.push(['决赛比分', t.finalScore]);
+  if (tr.finalOpponent) rows.push([t('mFinalOpponent'), tr.finalOpponent, false]);
+  if (tr.finalScore) rows.push([t('mFinalScore'), scoreText(tr.finalScore), false]);
   $('modalDetails').innerHTML = rows.map((r) =>
-    '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>').join('');
-  $('modalNote').textContent = t.note || '';
+    '<dt>' + esc(r[0]) + '</dt><dd' + (r[2] ? ' dir="ltr"' : '') + '><bdi>' +
+    esc(r[1]) + '</bdi></dd>').join('');
+  const noteRow = tr.note ? window.I18N.NOTES[tr.note] : null;
+  $('modalNote').textContent = !tr.note ? ''
+    : (noteRow && (noteRow[lang] || (lang === 'zh-Hans' ? tr.note : noteRow['zh-Hant']))) || tr.note;
   $('modalPos').textContent = (trophyIndex + 1) + ' / ' + trophies.length;
+  $('modalPrevLabel').textContent = t('prev');
+  $('modalNextLabel').textContent = t('next');
   $('trophyModal').hidden = false;
 }
 
@@ -245,9 +379,10 @@ function bindModal() {
   $('modalNext').addEventListener('click', () => openTrophy(trophyIndex + 1));
   document.addEventListener('keydown', (e) => {
     if ($('trophyModal').hidden) return;
+    const rtl = langMeta(lang).dir === 'rtl';
     if (e.key === 'Escape') $('trophyModal').hidden = true;
-    if (e.key === 'ArrowLeft') openTrophy(trophyIndex - 1);
-    if (e.key === 'ArrowRight') openTrophy(trophyIndex + 1);
+    if (e.key === 'ArrowLeft') openTrophy(trophyIndex + (rtl ? 1 : -1));
+    if (e.key === 'ArrowRight') openTrophy(trophyIndex + (rtl ? -1 : 1));
   });
 }
 

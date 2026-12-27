@@ -137,19 +137,46 @@ python3 -m http.server 8000
 - 进球：维基百科正式比赛进球表（senior career goals），含国家队。
 - 奖杯：媒体口径 38 座团队奖杯，含阿拉伯俱乐部冠军杯，以及 2008 社区盾、2016 欧洲超级杯两座因伤未出场但被媒体计入的冠军；按出场口径（维基/SI）为 36 座。页面上已注明。
 
-## 照片与授权
+## 插画说明
 
-`assets/` 里的照片全部来自 Wikimedia Commons 的自由授权图片（已逐张在 Commons 文件页核实授权），本站仅作缩放/裁切；CC BY-SA 图片的改编版本按相同授权分享。页脚也有同样的署名清单。
+`assets/` 里的 8 张图（顶部大图 + 七个生涯阶段）均为 AI 生成的原创漫画风格插画，并非照片；画面以球衣颜色与号码区分阶段（葡萄牙体育 28 号，其余 7 号），不含任何俱乐部队徽、赞助商标志或品牌文字。页脚也有同样的说明。
 
-| 文件 | 用途 | 来源文件 | 作者 | 授权 |
-| --- | --- | --- | --- | --- |
-| `assets/hero.jpg` | 顶部大图 | [Argentine - Portugal - Cristiano Ronaldo](https://commons.wikimedia.org/wiki/File:Argentine_-_Portugal_-_Cristiano_Ronaldo.jpg) | Ludovic Péron | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
-| `assets/stage-sporting.jpg` | 葡萄牙体育 | [Camisola 28 de Cristiano Ronaldo no Museu Sporting](https://commons.wikimedia.org/wiki/File:Camisola_28_de_Cristiano_Ronaldo_no_Museu_Sporting.jpg)（博物馆展出的 28 号球衣；该时期无可核实的自由授权比赛照） | Threeohsix | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| `assets/stage-manutd1.jpg` | 曼联一期 | [Cristiano Ronaldo](https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo.jpg) | AtilaTheHun（Flickr） | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
-| `assets/stage-realmadrid.jpg` | 皇家马德里 | [Cristiano Ronaldo en el Real Madrid](https://commons.wikimedia.org/wiki/File:Cristiano_RonaldoEn_el_Real_Madrid.JPG) | Rubén Ortega | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| `assets/stage-juventus.jpg` | 尤文图斯 | [2019-20 Serie A - Torino v Juventus - Cristiano Ronaldo](https://commons.wikimedia.org/wiki/File:2019-20_Serie_A_-_Torino_v_Juventus_-_Cristiano_Ronaldo.jpg) | IamAlwaysHere | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| `assets/stage-manutd2.jpg` | 曼联二期 | [Manchester United v Newcastle United, 11 September 2021](https://commons.wikimedia.org/wiki/File:Manchester_United_v_Newcastle_United,_11_September_2021_(10).jpg) | Ardfern | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| `assets/stage-alnassr.jpg` | 利雅得胜利 | [Cristiano Ronaldo with Al Nassr, 19 September 2023](https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_with_Al_Nassr,_19_September_2023_-_23.jpg) | Mehdi Marizad，署名 Fars Media Corporation | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
-| `assets/stage-portugal.jpg` | 葡萄牙 | [Euro 2016 Cristiano Ronaldo](https://commons.wikimedia.org/wiki/File:Euro_2016_Cristiano_Ronaldo.jpg) | Chensiyuan | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| 文件 | 用途 | 画面 |
+| --- | --- | --- |
+| `assets/hero.jpg` | 顶部大图 | 红色国家队球衣标志性庆祝跳跃 |
+| `assets/stage-sporting.jpg` | 葡萄牙体育 | 绿白横条球衣 28 号，少年带球 |
+| `assets/stage-manutd1.jpg` | 曼联一期 | 红色球衣 7 号，踩单车过人 |
+| `assets/stage-realmadrid.jpg` | 皇家马德里 | 白色球衣 7 号，倒钩射门 |
+| `assets/stage-juventus.jpg` | 尤文图斯 | 黑白竖条球衣 7 号，跃起头球 |
+| `assets/stage-manutd2.jpg` | 曼联二期 | 红色球衣 7 号，张开双臂迎向看台 |
+| `assets/stage-alnassr.jpg` | 利雅得胜利 | 黄色蓝边球衣 7 号，夜场庆祝 |
+| `assets/stage-portugal.jpg` | 葡萄牙 | 红色国家队球衣 7 号，高举奖杯 |
 
 `wrangler.jsonc` 的 assets 目录是仓库根目录（`.`），`assets/` 会随站点一起部署；`.assetsignore` 只排除 README、更新脚本和配置文件，不排除 `assets/`。
+
+## 多语言
+
+网站支持 8 种语言，右上角下拉切换，选择会保存在浏览器（localStorage `cr7-lang`）；首次访问按浏览器语言自动匹配（繁体地区 `zh-TW/zh-HK` 显示繁體中文，其余中文显示简体中文），匹配不到默认简体中文。
+
+| 代码 | 语言 | 方向 |
+| --- | --- | --- |
+| `zh-Hans` | 简体中文（默认） | LTR |
+| `zh-Hant` | 繁體中文 | LTR |
+| `en` | English | LTR |
+| `ja` | 日本語 | LTR |
+| `es` | Español | LTR |
+| `pt` | Português | LTR |
+| `it` | Italiano | LTR |
+| `ar` | العربية（阿拉伯语） | RTL，整站镜像排版 |
+
+- 全部界面文字、阶段/球队名、奖杯赛事名与故事短注、赛程对手与赛事名、决赛比分术语均已翻译；逐球记录里的赛事名、对手名、球场名为英文专有名词，按惯例保留原文。
+- 日期按语言本地化格式显示；数字（含阿拉伯语）统一用西文数字，避免比分和球号混淆。
+- 阿拉伯语自动切换 `dir="rtl"`：布局镜像、进度条方向反转、弹窗上一座/下一座箭头与键盘左右键随方向翻转，比分用 `dir="ltr"` 隔离防乱序；阿拉伯文字距强制归零防断字。
+- 字典在 `i18n.js`（纯静态、无依赖，`data.json` 不受影响，VPS 更新脚本照常工作）。
+
+### 新增一种语言
+
+1. 在 `i18n.js` 的 `LANGS` 数组加一项：`{ code, name（母语名）, locale, dir }`。
+2. 在 `UI` 里复制一份现有语言对象并逐条翻译（键必须齐全，缺键自动回退简体中文）。
+3. 在 `TEAMS` / `STAGES` / `ALTS` / `TROPHY_COMPS` / `FIXTURE_COMPS` / `FIXTURE_OPPONENTS` / `SCORE_TERMS` / `NOTES` 每行补上该语言代码的译文。
+4. `app.js`、`index.html` 无需改动；刷新页面后下拉里即出现新语言。RTL 语言把 `dir` 设为 `'rtl'` 即可。
